@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Management System</title>
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color: #1f2937;
+      background: #f3f6fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    h1 { margin: 0 0 8px; }
+    h2 { margin-top: 0; }
+    .subtitle { color: #64748b; margin: 0 0 24px; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card, .panel {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px #0f172a0d;
+    }
+
+    .card { padding: 18px; }
+    .card span { display: block; color: #64748b; font-size: 13px; }
+    .card strong { display: block; font-size: 24px; margin-top: 8px; }
+
+    .panel {
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #64748b; }
+    button.danger { background: #dc2626; }
+    button.small { width: auto; padding: 6px 9px; margin: 2px; }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar input { flex: 1; min-width: 220px; }
+    .toolbar select { width: auto; min-width: 160px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th { color: #475569; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .active { color: #15803d; background: #dcfce7; }
+    .inactive { color: #64748b; background: #e2e8f0; }
+    .empty { text-align: center; color: #64748b; padding: 28px; }
+
+    @media (max-width: 600px) {
+      body { padding: 20px 10px; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Student Management System</h1>
+    <p class="subtitle">Manage student records, classes, and contact details.</p>
+
+    <section class="summary">
+      <div class="card">
+        <span>Total Students</span>
+        <strong id="studentCount">0</strong>
+      </div>
+      <div class="card">
+        <span>Active Students</span>
+        <strong id="activeCount">0</strong>
+      </div>
+      <div class="card">
+        <span>Classes</span>
+        <strong id="classCount">0</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="formTitle">Add Student</h2>
+      <form id="studentForm">
+        <input type="hidden" id="editId">
+
+        <div class="form-grid">
+          <div>
+            <label for="name">Full name</label>
+            <input id="name" required maxlength="80" placeholder="e.g. Alex Morgan">
+          </div>
+          <div>
+            <label for="studentId">Student ID</label>
+            <input id="studentId" required maxlength="30" placeholder="e.g. STU-001">
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" required maxlength="100" placeholder="student@example.com">
+          </div>
+          <div>
+            <label for="className">Class / Grade</label>
+            <input id="className" required maxlength="40" placeholder="e.g. Grade 10">
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" maxlength="30" placeholder="Optional">
+          </div>
+          <div>
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" id="submitButton">Add Student</button>
+          </div>
+          <div>
+            <button type="button" class="secondary" id="cancelEdit" hidden>Cancel Edit</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search name, ID, email, or class">
+        <select id="statusFilter">
+          <option value="all">All statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Student ID</th>
+              <th>Email</th>
+              <th>Class / Grade</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "student-management-records-v1";
+    let students = loadStudents();
+
+    const form = document.getElementById("studentForm");
+    const body = document.getElementById("studentBody");
+
+    function loadStudents() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function render() {
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+
+      const visibleStudents = students.filter(student => {
+        const searchable = [
+          student.name, student.studentId, student.email,
+          student.className, student.phone
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(query) &&
+          (statusFilter === "all" || student.status === statusFilter);
+      });
+
+      document.getElementById("studentCount").textContent = students.length;
+      document.getElementById("activeCount").textContent =
+        students.filter(student => student.status === "Active").length;
+      document.getElementById("classCount").textContent =
+        new Set(students.map(student => student.className.trim()).filter(Boolean)).size;
+
+      if (visibleStudents.length === 0) {
+        body.innerHTML = '<tr><td class="empty" colspan="7">No students found.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = visibleStudents.map(student => `
+        <tr>
+          <td>${escapeHtml(student.name)}</td>
+          <td>${escapeHtml(student.studentId)}</td>
+          <td>${escapeHtml(student.email)}</td>
+          <td>${escapeHtml(student.className)}</td>
+          <td>${escapeHtml(student.phone || "—")}</td>
+          <td>
+            <span class="badge ${student.status === "Active" ? "active" : "inactive"}">
+              ${escapeHtml(student.status)}
+            </span>
+          </td>
+          <td>
+            <button class="small" onclick="editStudent('${student.id}')">Edit</button>
+            <button class="small danger" onclick="deleteStudent('${student.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const editId = document.getElementById("editId").value;
+      const studentId = document.getElementById("studentId").value.trim();
+
+      if (students.some(student =>
+        student.studentId.toLowerCase() === studentId.toLowerCase() &&
+        student.id !== editId
+      )) {
+        alert("That student ID is already in use.");
+        return;
+      }
+
+      const student = {
+        id: editId || crypto.randomUUID(),
+        name: document.getElementById("name").value.trim(),
+        studentId,
+        email: document.getElementById("email").value.trim(),
+        className: document.getElementById("className").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        status: document.getElementById("status").value
+      };
+
+      if (editId) {
+        students = students.map(item => item.id === editId ? student : item);
+      } else {
+        students.push(student);
+      }
+
+      saveStudents();
+      resetForm();
+      render();
+    });
+
+    window.editStudent = id => {
+      const student = students.find(item => item.id === id);
+      if (!student) return;
+
+      document.getElementById("editId").value = student.id;
+      document.getElementById("name").value = student.name;
+      document.getElementById("studentId").value = student.studentId;
+      document.getElementById("email").value = student.email;
+      document.getElementById("className").value = student.className;
+      document.getElementById("phone").value = student.phone;
+      document.getElementById("status").value = student.status;
+      document.getElementById("formTitle").textContent = "Edit Student";
+      document.getElementById("submitButton").textContent = "Save Changes";
+      document.getElementById("cancelEdit").hidden = false;
+      document.getElementById("name").focus();
+    };
+
+    window.deleteStudent = id => {
+      const student = students.find(item => item.id === id);
+      if (!student || !confirm(`Delete the record for ${student.name}?`)) return;
+
+      students = students.filter(item => item.id !== id);
+      saveStudents();
+      render();
+    };
+
+    function resetForm() {
+      form.reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "Add Student";
+      document.getElementById("submitButton").textContent = "Add Student";
+      document.getElementById("cancelEdit").hidden = true;
+    }
+
+    document.getElementById("cancelEdit").addEventListener("click", resetForm);
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("statusFilter").addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>
